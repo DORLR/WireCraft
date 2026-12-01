@@ -6,6 +6,8 @@
 
 WireCraft is a simulation benchmark for connector insertion, clip routing, and channel seating with articulated and FEM-based deformable wire models.
 
+To reproduce the CoRL 2026 paper results (datasets, checkpoints, and compatibility presets), please refer to the [`corl2026-repro`](https://github.com/DORLR/WireCraft/tree/corl2026-repro) branch.
+
 ## Software versions
 
 WireCraft was developed with **[Isaac Lab v2.2.1](https://isaac-sim.github.io/IsaacLab/v2.2.1/index.html)** and **[Isaac Sim 4.5](https://web.archive.org/web/20260520100346/https://docs.isaacsim.omniverse.nvidia.com/4.5.0/index.html)**, and validated on **[Isaac Sim 5.1](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/index.html)**.
