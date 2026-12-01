@@ -140,6 +140,12 @@ class InsertionTask:
         state = env.wire_state
         port, port_quat = env.port_local_pos, state.insertion_end_quat
         d_ee, ee_align, gripper, grasped = self._grasp_terms()
+        if getattr(env, "capture_insertion_grasp_metrics", False):
+            env.extras["insertion_grasped"] = grasped.clone()
+            env.extras["insertion_grasp_point"] = quat_apply(
+                quat_inv(port_quat),
+                arm.ee_pos - state.insertion_end_pos
+            ).clone()
         d_seated = torch.norm(port - self.seated_target, dim=-1)
 
         # Stage 1: reach the grasp anchor and close on it.

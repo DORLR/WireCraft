@@ -50,7 +50,6 @@ import torch  # noqa: E402
 from rsl_rl.runners import OnPolicyRunner  # noqa: E402
 
 import isaaclab_tasks  # noqa: F401, E402
-from isaaclab.utils.math import quat_apply, quat_inv  # noqa: E402
 from isaaclab_rl.rsl_rl import RslRlVecEnvWrapper  # noqa: E402
 from isaaclab_tasks.direct.wirecraft.single_arm.common import compose  # noqa: E402
 from isaaclab_tasks.direct.wirecraft.single_arm.common.registry import SPECS  # noqa: E402
@@ -82,6 +81,8 @@ def main():
         "frozen": not runner.obs_normalizer.training if hasattr(runner.obs_normalizer, "training") else True,
     }
     insertion = spec.task == "insertion"
+    if insertion:         
+        base.capture_insertion_grasp_metrics = True
 
     writer = None
     if args_cli.video:
@@ -107,13 +108,12 @@ def main():
             success_ever |= base.extras["is_success"].bool() & alive
             if insertion:
                 task = base.task
-                _, _, _, grasped = task._grasp_terms()
+                grasped = extras["insertion_grasped"]
                 seated_steps += (task.seated & alive).float()
                 grasped_ever |= grasped & alive
                 chosen = grasped & alive
                 if chosen.any():
-                    state = base.wire_state
-                    local = quat_apply(quat_inv(state.insertion_end_quat), base.arm.ee_pos - state.insertion_end_pos)
+                    local = extras["insertion_grasp_point"]
                     grasp_points.append(local[chosen].cpu())
             for key, value in base.extras.get("log", {}).items():
                 # Per-step means of the scalar metrics; success is counted per episode above.
